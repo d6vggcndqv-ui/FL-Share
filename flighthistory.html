@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight History</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+    <script src="main.js"></script>
+    <script src="toa-demo-nav.js"></script>   <!-- [TOA DEMO] Noise dropdown -->
+    <link rel="icon" href="/favicon1.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <!-- Static fee data — no Firestore writes, client-side only -->
+    <script src="basedaircraft_pou.js"></script>
+    <script src="icaocodeRegistry.js"></script>
+    <script src="feeschedule_pou.js"></script>
+    <script src="mtow_pou.js"></script>
+    <script src="feelogic.js"></script>
+
+   <style>
+        .page-header-row { position:relative; text-align:center; margin-bottom:1rem; }
+        .page-header-row h1 { margin:0; }
+        #page-airport-logo { position:absolute; right:0; top:50%; transform:translateY(-50%); height:56px; width:auto; display:block; }
+        .history-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            align-items: flex-end;
+        }
+        .history-controls label {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+            gap: 4px;
+        }
+        .history-controls input,
+        .history-controls select {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            color: #111;
+        }
+        .history-controls button {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            padding: 8px 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .history-controls button:hover { background: #f0f0f0; }
+        
+        .history-table-wrap {
+            overflow-x: auto;
+        }
+        #flight-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        #flight-table th {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 2px solid #ddd;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        #flight-table td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+        #flight-table tr:last-child td { border-bottom: none; }
+        #flight-table tr:hover td { background: #f9f9f9; }
+        
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 9px;
+            border-radius: 99px;
+        }
+        .badge-takeoff  { background: #dbeafe; color: #1e40af; }
+        .badge-landing  { background: #dcfce7; color: #166534; }
+        .badge-tng      { background: #fef9c3; color: #854d0e; }
+        
+        .history-meta {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 0.75rem;
+        }
+        .pagination {
+            display: flex;
+            gap: 8px;
+            margin-top: 1.25rem;
+            align-items: center;
+            font-size: 14px;
+        }
+        .pagination button {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            padding: 6px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .pagination button:disabled { opacity: 0.4; cursor: default; }
+        .pagination button:not(:disabled):hover { background: #f0f0f0; }
+        #page-info { color: #666; }
+
+        /* ── Auth ─────────────────────────────────────────────────── */
+        #auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+        #auth-screen h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; }
+        #auth-form { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 360px; }
+        #auth-form input { font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; outline: none; }
+        #auth-form input:focus { border-color: #0057ff; }
+        #auth-form button { font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px; background: #0057ff; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+        #auth-form button:hover { background: #0040cc; }
+        #auth-error { font-size: 13px; color: #dc2626; text-align: center; min-height: 18px; }
+        .forgot-link { font-size: 12px; color: #0057ff; text-decoration: none; }
+        .forgot-link:hover { text-decoration: underline; }
+        #airport-selector { display: none; align-items: center; gap: 10px; margin-bottom: 1rem; font-size: 14px; }
+        #airport-selector select { font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+        #btn-logout { font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; margin-left: auto; display: none; }
+        #btn-logout:hover { background: #f0f0f0; }
+
+        /* ── Row expansion (fee status + track lookup) ─────────────────── */
+        .fh-row { cursor: pointer; }
+        .fh-expand-row td {
+            padding: 0;
+            background: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+        .fh-expand-panel {
+            padding: 22px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 36px;
+            align-items: flex-start;
+            font-size: 13px;
+            color: #444;
+        }
+        .fh-fee-block { flex-shrink: 0; }
+        .fh-track-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .fh-track-loading,
+        .fh-no-track {
+            color: #999;
+            font-size: 13px;
+        }
+        .fh-track-thumb {
+            width: 260px;
+            height: 170px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e5e5e5;
+        }
+        .fh-track-link {
+            font-size: 12px;
+            color: #0057ff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .fh-track-link:hover { text-decoration: underline; }
+
+        /* ── Fee detail (plain text, not a badge) ───────────────────────── */
+        .fh-fee-block {
+            font-size: 15px;
+            line-height: 1.8;
+            min-width: 220px;
+            padding-left: 28px;
+            border-left: 1px solid #e5e5e5;
+        }
+        .fh-fee-heading {
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+        .fh-fee-row .fh-fee-label {
+            color: #888;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        .fh-fee-amount {
+            font-weight: 700;
+            font-size: 22px;
+            color: #111;
+            margin-top: 4px;
+        }
+        .fh-fee-review-label {
+            font-weight: 600;
+            font-size: 16px;
+            color: #991b1b;
+            margin-top: 4px;
+        }
+
+                /* [TOA DEMO] larger Torrance logo, top-aligned with the title so the navbar doesn't cover it */
+        #page-airport-logo[src$="toa-logo.png"] { height: 72px; top: 6px; transform: none; }
+
+        /* [ROUTE] route tag shown after the registration, e.g. PNS-IAD */
+        .fh-route-tag {
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 1px 8px;
+            border-radius: 99px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            vertical-align: 1px;
+        }
+
+    </style>
+</head>
+
+<body>
+  <nav class="navbar">
+        <div class="nav-logo">
+            <a href="https://www.fl-technologies.com" target="_blank"> 
+                <img src="logo.png" alt="Logo">
+            </a>
+        </div>
+        
+        <!-- PORTAL NAV — keep identical across portal.html, dashboard.html, flighthistory.html, landingfees.html, noiseabatement.html, 3Dairspace.html -->
+        <ul class="nav-links">
+            <li><a href="portal.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="flighthistory.html">Flight History</a></li>
+            <li><a href="landingfees.html">Landing Fees</a></li>
+            <li><a href="noiseabatement.html">Noise Abatement</a></li>
+            <li><a href="3Dairspace.html">3D Airspace</a></li>
+        </ul>
+        <a class="nav-btn-secondary" href="#" onclick="if(window._authSignOut){window._authSignOut();} window.location.href='index.html'; return false;">Logout</a>
+    </nav>
+
+    <main>
+
+        <!-- Auth screen -->
+        <div id="auth-screen" style="display:none;">
+            <h2>Sign-In</h2>
+            <form id="auth-form" onsubmit="return false;">
+                <input type="email" id="auth-email" placeholder="Email" required autocomplete="email">
+                <input type="password" id="auth-password" placeholder="Password" required autocomplete="current-password">
+                <button type="button" id="auth-submit" onclick="window._authSignIn()">Sign-In</button>
+                <div id="auth-error"></div>
+            </form>
+            <p style="text-align:center;font-size:13px;color:#666;margin-top:16px;">
+                Don't have an account? <a href="register.html?from=flighthistory.html" style="color:#0057ff;text-decoration:none;font-weight:500;">Create one</a>
+            </p>
+            <p style="text-align:center;margin-top:8px;">
+                <a href="#" class="forgot-link" onclick="window._forgotPassword(); return false;">Forgot password?</a>
+            </p>
+        </div>
+
+        <!-- Main content (hidden until authenticated) -->
+        <div id="main-content" style="display:none;">
+        <div class="page-header-row">
+            <h1 style="margin:0;">Flight History</h1>
+            <img id="page-airport-logo" src="" alt="" style="display:none;" onerror="this.style.display='none';">
+        </div>
+
+        <div id="airport-selector">
+            <span>Airport:</span>
+            <select id="airport-select"></select>
+        </div>
+
+        <section>
+            <div class="history-controls">
+                <label>From
+                <input type="date" id="filter-from">
+                </label>
+                <label>To
+                <input type="date" id="filter-to">
+                </label>
+                <label>Registration
+                <input type="text" id="filter-callsign" placeholder="e.g. N172SP" style="width:120px;">
+                </label>
+                <label>Operation Activity
+                <select id="filter-event">
+                    <option value="">All</option>
+                    <option value="Takeoff">Takeoff</option>
+                    <option value="Landing">Landing</option>
+                    <option value="Touch and Go">Touch and Go</option>
+                </select>
+                </label>
+                <label>AAC/ADG
+                <select id="filter-category">
+                   <option value="">All </option>
+                    <option value="A-I">A-I</option>
+                    <option value="A-II">A-II</option>
+                    <option value="B-I">B-I</option>
+                    <option value="B-II">B-II</option>
+                    <option value="B-III">B-III</option>
+                    <option value="C-I">C-I</option>
+                    <option value="C-II">C-II</option>
+                    <option value="C-III">C-III</option>
+                    <option value="C-IV">C-IV</option>
+                    <option value="C-V">C-V</option>
+                    <option value="C-VI">C-VI</option>
+                    <option value="D-II">D-II</option>
+                    <option value="D-III">D-III</option>
+                    <option value="D-IV">D-IV</option>
+                    <option value="D-V">D-V</option>
+                    <option value="D-VI">D-VI</option>
+                    <option value="Unknown">Unknown</option>
+                </select>
+                </label>
+                <label>Category
+                <select id="filter-aircraft-category">
+                    <option value="">All</option>
+                    <option value="Airplane">Airplane</option>
+                    <option value="Rotorcraft">Rotorcraft</option>
+                </select>
+                </label>
+                <label>Class
+                <select id="filter-class">
+                    <option value="">All</option>
+                    <option value="Single-Engine">Single-Engine</option>
+                    <option value="Multi-Engine">Multi-Engine</option>
+                    <option value="Turbine">Turbine</option>
+                    <option value="Rotorcraft">Rotorcraft</option>
+                </select>
+                </label>
+                <button id="btn-apply">Apply</button>
+                <button id="btn-reset">Reset</button>
+                <button id="btn-export">Export CSV</button>
+            </div>
+            
+            <p class="history-meta" id="history-meta">Loading...</p>
+            
+            <div class="history-table-wrap">
+                <table id="flight-table">
+                <thead>
+                    <tr>
+                    <th id="th-airport" style="display:none;">Airport</th>   <!-- [NATIONAL/REGIONAL] combined views only -->
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Registration</th>
+                    <th>Operation Activity</th>
+                    <th>Runway</th>
+                    <th>AAC/ADG</th>
+                    <th>Category</th>
+                    <th>Class</th>
+                    </tr>
+                </thead>
+                <tbody id="flight-tbody">
+                    <tr><td colspan="8" style="color:#999;padding:2rem 14px;">Loading data...</td></tr>
+                </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <button id="btn-prev" disabled>&#8592; Prev</button>
+                <span id="page-info"></span>
+                <button id="btn-next" disabled>Next &#8594;</button>
+            </div>
+        </section>
+
+        </div> <!-- /main-content -->
+    </main>
+
+    <footer class="footer"> <!-- Include in all HTML files -->
+        <p>&copy; 2026 FlightLevel Technologies. All rights reserved.</p>
+    </footer>
+
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, query, orderBy, where, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    import { SCOPES, airportsFor } from './scopes.js';   // [NATIONAL/REGIONAL]
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyDFl5lTFABQa7MvO0vt5R4rbzOtLtkScs0",
+        authDomain: "owd-data.firebaseapp.com",
+        projectId: "owd-data",
+        storageBucket: "owd-data.firebasestorage.app",
+        messagingSenderId: "912110224300",
+        appId: "1:912110224300:web:ba2b8073871ec023817009",
+        measurementId: "G-PHD4THC11M"
+    };
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const AIRPORT_COLLECTIONS = { owd: 'flights', pou: 'flights_pou', pns: 'flights_pns' };
+    const AIRPORT_LABELS = { owd: 'OWD — Norwood Memorial', pou: 'POU — Hudson Valley Regional', pns: 'PNS — Pensacola International', demo_toa: 'TOA — Torrance Municipal (Demo)' };
+    // Matches portal.html's AIRPORT_INFO logo convention
+    const AIRPORT_LOGOS = { pou: 'pou-logo.jpg', pns: 'pns-logo.jpg', demo_toa: 'toa-logo.png' };
+    function setAirportLogo(code) {
+        const img = document.getElementById('page-airport-logo');
+        const src = AIRPORT_LOGOS[code];
+        if (src) { img.src = src; img.style.display = ''; }
+        else { img.style.display = 'none'; }
+    }
+    let currentCollection = 'flights';
+    // Added alongside currentCollection so the track lookup knows which
+    // tracks_<airport> collection to query.
+    let currentAirportKey = 'owd';
+    let currentScope = null;   // [NATIONAL/REGIONAL] 'national' / region key when a combined view is selected, otherwise null
+
+    // ── Per-airport time zone helpers (added for PNS) ───────────────────────
+    // "Today" and the From/To date filters are evaluated in the airport's own
+    // time zone, not the viewer's browser zone.
+    const TZ_BY_COLLECTION = { flights: 'America/New_York', flights_pou: 'America/New_York', flights_pns: 'America/Chicago' };
+    let tzOverride = null;   // [NATIONAL/REGIONAL] lets combined views evaluate each airport in its own zone
+    function tz() { return tzOverride || TZ_BY_COLLECTION[currentCollection] || 'America/New_York'; }
+    function inZone(zone, fn) { const prev = tzOverride; tzOverride = zone; try { return fn(); } finally { tzOverride = prev; } }   // [NATIONAL/REGIONAL]
+    function tzParts(date) {
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz(), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(date);
+        const o = {};
+        parts.forEach(p => { o[p.type] = p.value; });
+        return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };
+    }
+    function todayYMD() { const p = tzParts(new Date()); return p.y + '-' + String(p.mo).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); }
+    function addDaysYMD(ymd, n) { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+    // UTC ms of 00:00 local airport time on the given YYYY-MM-DD (DST-safe)
+    function tzStartOfDayMs(ymd) {
+        const guess = Date.parse(ymd + 'T00:00:00Z');
+        const offsetAt = ms => { const p = tzParts(new Date(ms)); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ms / 1000) * 1000; };
+        return guess - offsetAt(guess - offsetAt(guess));
+    }
+    function tzEndOfDayMs(ymd) { return tzStartOfDayMs(addDaysYMD(ymd, 1)) - 1; }
+    // ────────────────────────────────────────────────────────────────────────
+
+    function getCollectionName(airport) {
+        return AIRPORT_COLLECTIONS[airport] || 'flights_' + airport;
+    }
+
+    function showAuth() {
+        document.getElementById('auth-screen').style.display = 'flex';
+        document.getElementById('main-content').style.display = 'none';
+    }
+    function hideAuth() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+    }
+
+    async function initUser(user) {
+        console.log('[initUser] called with uid:', user.uid);
+        try {
+            const snap = await getDoc(doc(db, 'Users', user.uid));
+            console.log('[initUser] snap.exists:', snap.exists());
+            if (!snap.exists()) { showAuth(); document.getElementById('auth-error').textContent = 'Account not configured.'; return; }
+            const profile = snap.data();
+            if (window.toaDemoNav) toaDemoNav(profile.airport);   // [TOA DEMO] Noise dropdown, demo_toa only
+            console.log('[initUser] profile:', JSON.stringify(profile));
+            if (profile.role === 'admin') {
+                console.log('[initUser] admin user detected');
+                const selector = document.getElementById('airport-selector');
+                selector.style.display = 'flex';
+                const select = document.getElementById('airport-select');
+                // [NATIONAL/REGIONAL] Combined views grouped above the individual airports; default stays the first airport
+                select.innerHTML =
+                    '<optgroup label="Combined">' + Object.entries(SCOPES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>' +
+                    '<optgroup label="Airports">' + Object.entries(AIRPORT_LABELS).filter(([k]) => k !== 'demo_toa').map(([k,v]) => `<option value="${k}">${v}</option>`).join('') + '</optgroup>';   // [TOA DEMO] hidden from admin dropdown
+                select.value = Object.keys(AIRPORT_LABELS)[0];
+                currentCollection = getCollectionName(select.value);
+                currentAirportKey = select.value;
+                setAirportLogo(select.value);
+                select.addEventListener('change', () => {
+                    currentScope = SCOPES[select.value] ? select.value : null;   // [NATIONAL/REGIONAL]
+                    if (!currentScope) { currentCollection = getCollectionName(select.value); currentAirportKey = select.value; }
+                    document.getElementById('th-airport').style.display = currentScope ? '' : 'none';   // [NATIONAL/REGIONAL]
+                    setAirportLogo(select.value); const { from, to } = todayRange(); loadAll(from, to);
+                });
+            } else {
+                currentCollection = getCollectionName(profile.airport);
+                currentAirportKey = profile.airport;
+                setAirportLogo(profile.airport);
+            }
+            console.log('[initUser] currentCollection:', currentCollection);
+            hideAuth();
+            console.log('[initUser] hideAuth called');
+            const { from, to } = todayRange();
+            loadAll(from, to);
+        } catch(e) {
+            console.error('[initUser] error:', e);
+        }
+    }
+
+    // Expose auth functions globally so non-module handlers can reach them
+    window._authSignIn = async () => {
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        document.getElementById('auth-error').style.color = '#dc2626';
+        document.getElementById('auth-error').textContent = '';
+        try {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            console.log('[signIn] success, calling initUser');
+            await initUser(cred.user);
+        }
+        catch(e) {
+            console.error('[signIn] error:', e);
+            document.getElementById('auth-error').textContent = 'Invalid email or password.';
+        }
+    };
+
+    window._forgotPassword = async () => {
+        const email = document.getElementById('auth-email').value.trim();
+        const errEl = document.getElementById('auth-error');
+        if (!email) { errEl.style.color = '#dc2626'; errEl.textContent = 'Enter your email above first, then click "Forgot password?"'; return; }
+        try {
+            await sendPasswordResetEmail(auth, email, { url: 'https://fl-technologies.com/portal.html', handleCodeInApp: false });
+            errEl.style.color = '#166534';
+            errEl.textContent = 'Password reset email sent — check your inbox.';
+        } catch (e) {
+            errEl.style.color = '#dc2626';
+            errEl.textContent = 'Could not send reset email. Check the address and try again.';
+        }
+    };
+    window._authSignOut = () => { auth.signOut(); showAuth(); };
+
+    onAuthStateChanged(auth, user => {
+        console.log('[onAuthStateChanged]', user ? user.uid : 'signed out');
+        if (user) { initUser(user); } else { showAuth(); }
+    });
+    
+    const PAGE_SIZE = 50;
+    let allRows = [];
+    let filteredRows = [];
+    let currentPage = 1;
+    // Tracks which row (by docId) currently has its detail panel open.
+    // Only one row expands at a time.
+    let expandedDocId = null;
+    
+    const tbody = document.getElementById('flight-tbody');
+    const meta = document.getElementById('history-meta');
+    const pageInfo = document.getElementById('page-info');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    
+    function badgeClass(event) {
+        if (event === 'Takeoff') return 'badge-takeoff';
+        if (event === 'Landing') return 'badge-landing';
+        return 'badge-tng';
+    }
+    
+    function renderPage() {
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageRows = filteredRows.slice(start, start + PAGE_SIZE);
+        const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+        const cols = currentScope ? 9 : 8;   // [NATIONAL/REGIONAL] extra Airport column in combined views
+
+        tbody.innerHTML = pageRows.length === 0
+        ? `<tr><td colspan="${cols}" style="color:#999;padding:2rem 14px;">No results found.</td></tr>`
+        : pageRows.map(r => `
+            <tr class="fh-row" data-fh-row="${r.docId}" onclick="window._fhToggleRow('${r.docId}', event)">
+                ${currentScope ? `<td>${(r._airport || '').toUpperCase()}</td>` : ''}
+                <td>${r.date}</td>
+                <td>${r.time}</td>
+                <td>${r.registration}${r.route ? `<span class="fh-route-tag" title="${r.routeCallsign || ''}">${r.route}</span>` : ''}<span data-camera-slot="${r.docId}"></span></td>
+                <td><span class="badge ${badgeClass(r.event)}">${r.event}</span></td>
+                <td>${r.runway || 'n/a'}</td>
+                <td>${r.aircraftType}</td>
+                <td>${r.category || 'n/a'}</td>
+                <td>${r.class || 'n/a'}</td>
+            </tr>${expandedDocId === r.docId ? `
+            <tr class="fh-expand-row" data-fh-expand="${r.docId}">
+                <td colspan="${cols}">
+                    <div class="fh-expand-panel" id="fh-panel-${r.docId}">Loading…</div>
+                </td>
+            </tr>` : ''}`).join('');
+    
+        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+        btnPrev.disabled = currentPage <= 1;
+        btnNext.disabled = currentPage >= totalPages;
+        meta.textContent = `Showing ${filteredRows.length} result${filteredRows.length !== 1 ? 's' : ''}`;
+
+        if (!currentScope && currentCollection === 'flights_pou') {   // [NATIONAL/REGIONAL] !currentScope added
+            attachCameraIcons(pageRows, { flagMissing: true });
+        } else if (currentScope) {
+            // [NATIONAL/REGIONAL] camera icons for the POU rows only
+            const pouRows = pageRows.filter(r => r._airport === 'pou');
+            if (pouRows.length) attachCameraIcons(pouRows, { flagMissing: true });
+        }
+
+        // If a row is expanded and present on this page, populate its panel.
+        if (expandedDocId) {
+            const expandedRow = pageRows.find(r => r.docId === expandedDocId);
+            if (expandedRow) loadExpansionDetails(expandedRow);
+        }
+    }
+
+    // ── Row expansion: fee status + matching flight track ────────────────
+    window._fhToggleRow = function(docId, evt) {
+        // Don't toggle when the click landed on an interactive element inside
+        // the row (e.g. a future camera icon/link).
+        if (evt && evt.target.closest('a, button, [data-camera-slot] *')) return;
+        expandedDocId = (expandedDocId === docId) ? null : docId;
+        renderPage();
+    };
+
+    const AIRPORT_TRACK_COLLECTIONS = { owd: 'tracks_owd', pou: 'tracks_pou' };
+    function getTracksCollectionName(airport) {
+        return AIRPORT_TRACK_COLLECTIONS[airport] || 'tracks_' + airport;
+    }
+
+    // Strict match: same registration, and the event timestamp falls within
+    // the track's start/end window.
+    async function findMatchingTrack(row) {
+        try {
+            const tracksCol = getTracksCollectionName(row._airport || currentAirportKey);   // [NATIONAL/REGIONAL] row's own airport in combined views
+            const q = query(
+                collection(db, tracksCol),
+                where('registration', '==', row.registration),
+                where('start', '<=', row.timestamp)
+            );
+            const snap = await getDocs(q);
+            const candidates = snap.docs
+                .map(d => ({ ...d.data(), docId: d.id }))
+                .filter(t => t.end >= row.timestamp);
+            candidates.sort((a, b) => new Date(b.start) - new Date(a.start));
+            return candidates[0] || null;
+        } catch (err) {
+            console.error('[findMatchingTrack] error:', err);
+            return null;
+        }
+    }
+
+    function fhAltColor(ft) {
+        if (ft < 500)  return '#dc2626';
+        if (ft < 1000) return '#f59e0b';
+        if (ft < 2000) return '#84cc16';
+        if (ft < 3500) return '#22c55e';
+        return '#3b82f6';
+    }
+
+    function renderTrackThumb(mapId, track) {
+        const el = document.getElementById(mapId);
+        if (!el) return;
+        const thumbMap = L.map(mapId, {
+            zoomControl: false, attributionControl: false,
+            dragging: false, scrollWheelZoom: false,
+            doubleClickZoom: false, boxZoom: false,
+            keyboard: false, tap: false
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(thumbMap);
+
+        const pts = track.track || [];
+        for (let i = 0; i < pts.length - 1; i++) {
+            L.polyline(
+                [[pts[i].lat, pts[i].lon], [pts[i + 1].lat, pts[i + 1].lon]],
+                { color: fhAltColor(pts[i].alt), weight: 3, opacity: 0.9 }
+            ).addTo(thumbMap);
+        }
+        if (pts.length) {
+            L.circleMarker([pts[0].lat, pts[0].lon], {
+                radius: 5, color: '#166534', fillColor: '#22c55e', fillOpacity: 1, weight: 2
+            }).addTo(thumbMap);
+            const last = pts[pts.length - 1];
+            L.circleMarker([last.lat, last.lon], {
+                radius: 5, color: '#991b1b', fillColor: '#dc2626', fillOpacity: 1, weight: 2
+            }).addTo(thumbMap);
+        }
+        if (track.bbox) {
+            thumbMap.fitBounds(
+                [[track.bbox.minLat, track.bbox.minLon], [track.bbox.maxLat, track.bbox.maxLon]],
+                { padding: [12, 12] }
+            );
+        }
+    }
+
+    async function loadExpansionDetails(row) {
+        const panel = document.getElementById(`fh-panel-${row.docId}`);
+        if (!panel) return;
+
+        // Fee status — only applicable to landings that processRow resolves
+        // to an actual fee (based/exempt/non-turbine landings show nothing).
+        // PNS: fee files loaded on this page are POU-specific, so no fee block for PNS until it has its own schedule.
+        const feeInfo = (row.event === 'Landing' && (row._airport || currentAirportKey) !== 'pns') ? processRow(row, row.docId) : null;   // [NATIONAL/REGIONAL] row's own airport
+        const feeHtml = !feeInfo ? '' : (feeInfo.needsReview
+            ? `<div class="fh-fee-block">
+                   <div class="fh-fee-heading">Landing Fee</div>
+                   <div class="fh-fee-row"><span class="fh-fee-label">ICAO Type</span>${feeInfo.icaoCode}</div>
+                   <div class="fh-fee-review-label">Needs Review</div>
+               </div>`
+            : `<div class="fh-fee-block">
+                   <div class="fh-fee-heading">Landing Fee</div>
+                   <div class="fh-fee-row"><span class="fh-fee-label">ICAO Type</span>${feeInfo.icaoCode}</div>
+                   <div class="fh-fee-row"><span class="fh-fee-label">Fee Tier</span>${feeInfo.tier}</div>
+                   <div class="fh-fee-amount">$${feeInfo.fee.toFixed(2)}</div>
+               </div>`);
+
+        // Track block always renders first so the map sits in the same
+        // leftmost position whether or not a fee block follows it.
+        panel.innerHTML = `
+            <div class="fh-track-block" id="fh-track-${row.docId}">
+                <div class="fh-track-loading">Looking up flight track…</div>
+            </div>
+            ${feeHtml}`;
+
+        const track = await findMatchingTrack(row);
+        // The panel may have been collapsed/re-rendered while the query was in flight.
+        const trackEl = document.getElementById(`fh-track-${row.docId}`);
+        if (!trackEl) return;
+
+        if (!track) {
+            trackEl.innerHTML = `<div class="fh-no-track">Track loading - check back soon</div>`;
+            return;
+        }
+
+        const mapId = `fh-map-${row.docId}`;
+        trackEl.innerHTML = `
+            <div class="fh-track-thumb" id="${mapId}"></div>
+            <a class="fh-track-link" target="_blank" rel="noopener"
+               href="noiseabatement.html?airport=${row._airport || currentAirportKey}&track=${track.docId}">View full track →</a>`;   // [NATIONAL/REGIONAL] link uses the row's own airport
+        renderTrackThumb(mapId, track);
+    }
+    
+    function applyFilters() {
+        const from     = document.getElementById('filter-from').value;
+        const to       = document.getElementById('filter-to').value;
+        const event    = document.getElementById('filter-event').value;
+        const category = document.getElementById('filter-category').value;
+        const aircraftCategory = document.getElementById('filter-aircraft-category').value;
+        const aircraftClass = document.getElementById('filter-class').value;
+        const registration = document.getElementById('filter-callsign').value.trim().toUpperCase();
+    
+        // Airport-time-zone boundaries for the From/To filters (computed once, not per row)
+        const fromTs = from ? tzStartOfDayMs(from) : null;
+        const toTs   = to   ? tzEndOfDayMs(to)     : null;
+        // [NATIONAL/REGIONAL] combined views check each row against its own airport's local day
+        const boundsByZone = {};
+        const boundsFor = zone => boundsByZone[zone] || (boundsByZone[zone] = inZone(zone, () => ({
+            f: from ? tzStartOfDayMs(from) : null, t: to ? tzEndOfDayMs(to) : null })));
+
+        filteredRows = allRows.filter(r => {
+        if (event    && r.event !== event) return false;
+        if (category && r.aircraftType !== category) return false;
+        if (aircraftCategory && r.category !== aircraftCategory) return false;
+        if (aircraftClass && r.class !== aircraftClass) return false;
+        if (registration && !(r.registration || '').toUpperCase().includes(registration)) return false;
+        if (from || to) {
+            // compare using timestamp for accuracy
+            // NOTE: bare "YYYY-MM-DD" strings parse as UTC midnight, while
+            // "YYYY-MM-DDT23:59:59" parses as LOCAL time — mixing the two
+            // shifts the "from" boundary by your UTC offset. Anchor both
+            // ends to local time explicitly.
+            const ts = new Date(r.timestamp).getTime();
+            const b = r._tz ? boundsFor(r._tz) : { f: fromTs, t: toTs };   // [NATIONAL/REGIONAL]
+            if (b.f !== null && ts < b.f) return false;
+            if (b.t !== null && ts > b.t) return false;
+        }
+        return true;
+        });
+    
+        currentPage = 1;
+        renderPage();
+    }
+    
+    // ── [NATIONAL/REGIONAL] Combined feed ─────────────────────────────────────
+    // Queries each airport in the scope with its own local-day bounds, tags rows with
+    // _airport / _tz, and merges them newest first. fromYMD/toYMD: undefined = today,
+    // null = unbounded, 'YYYY-MM-DD' = that day.
+    let combinedToken = 0;
+    async function loadCombined(fromYMD, toYMD) {
+        const token = ++combinedToken;
+        try {
+            meta.textContent = 'Loading...';
+            const lists = await Promise.all(airportsFor(currentScope).map(async airport => {
+                const col = getCollectionName(airport);
+                const zone = TZ_BY_COLLECTION[col] || 'America/New_York';
+                const [f, t] = inZone(zone, () => {
+                    const fy = fromYMD === undefined ? todayYMD() : fromYMD;
+                    const ty = toYMD === undefined ? todayYMD() : toYMD;
+                    return [fy ? new Date(tzStartOfDayMs(fy)).toISOString() : null, ty ? new Date(tzEndOfDayMs(ty)).toISOString() : null];
+                });
+                const constraints = [orderBy('timestamp', 'desc')];
+                if (f) constraints.push(where('timestamp', '>=', f));
+                if (t) constraints.push(where('timestamp', '<=', t));
+                const snap = await getDocs(query(collection(db, col), ...constraints));
+                return snap.docs.map(d => ({ ...d.data(), docId: d.id, _airport: airport, _tz: zone }));
+            }));
+            if (token !== combinedToken || !currentScope) return;   // selection changed while loading
+            allRows = lists.flat().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            filteredRows = [...allRows];
+            currentPage = 1;
+            renderPage();
+        } catch (err) {
+            console.error(err);
+            meta.textContent = 'Error loading data.';
+        }
+    }
+    // ── /[NATIONAL/REGIONAL] ──────────────────────────────────────────────────
+
+    async function loadAll(fromISO, toISO, fromYMD, toYMD) {
+        if (currentScope) return loadCombined(fromYMD, toYMD);   // [NATIONAL/REGIONAL] fromYMD/toYMD only used here
+        try {
+        meta.textContent = 'Loading...';
+        const constraints = [orderBy('timestamp', 'desc')];
+        if (fromISO) constraints.push(where('timestamp', '>=', fromISO));
+        if (toISO)   constraints.push(where('timestamp', '<=', toISO));
+        const q = query(collection(db, currentCollection), ...constraints);
+        const snapshot = await getDocs(q);
+        allRows = snapshot.docs.map(d => ({ ...d.data(), docId: d.id }));
+        filteredRows = [...allRows];
+        currentPage = 1;
+        renderPage();
+        } catch (err) {
+        console.error(err);
+        meta.textContent = 'Error loading data.';
+        }
+    }
+    
+    function todayRange() {
+        const start = new Date(tzStartOfDayMs(todayYMD()));
+        const end = new Date(tzEndOfDayMs(todayYMD()));
+        return { from: start.toISOString(), to: end.toISOString() };
+    }
+    
+    document.getElementById('btn-apply').addEventListener('click', () => {
+        const from = document.getElementById('filter-from').value;
+        const to   = document.getElementById('filter-to').value;
+        const fromISO = from ? new Date(tzStartOfDayMs(from)).toISOString() : null;
+        const toISO   = to   ? new Date(tzEndOfDayMs(to)).toISOString() : null;
+        loadAll(fromISO, toISO, from || null, to || null).then(() => applyFilters());   // [NATIONAL/REGIONAL] dates also passed as YYYY-MM-DD for combined views
+    });
+    
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        document.getElementById('filter-from').value = '';
+        document.getElementById('filter-to').value = '';
+        document.getElementById('filter-event').value = '';
+        document.getElementById('filter-category').value = '';
+        document.getElementById('filter-aircraft-category').value = '';
+        document.getElementById('filter-class').value = '';
+        document.getElementById('filter-callsign').value = '';
+        const { from, to } = todayRange();
+        loadAll(from, to);
+    });
+    
+    btnPrev.addEventListener('click', () => { currentPage--; renderPage(); });
+    btnNext.addEventListener('click', () => { currentPage++; renderPage(); });
+    
+    document.getElementById('btn-export').addEventListener('click', () => {
+        if (filteredRows.length === 0) return;
+        const headers = [...(currentScope ? ['Airport'] : []), 'Date', 'Time', 'Registration', 'Event', 'Runway', 'Aircraft Type', 'Category', 'Class'];   // [NATIONAL/REGIONAL] Airport column
+        const rows = filteredRows.map(r => [
+        ...(currentScope ? [(r._airport || '').toUpperCase()] : []),   // [NATIONAL/REGIONAL]
+        r.date,
+        r.time,
+        r.registration,
+        r.event,
+        r.runway || 'n/a',
+        r.aircraftType,
+        r.category || 'n/a',
+        r.class || 'n/a'
+        ].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(','));
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `flight-history-${currentScope ? currentScope + '-' : ''}${new Date().toLocaleDateString('en-US').replace(/\//g, '-')}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+    
+</script>
+
+</body>
+
+</html>

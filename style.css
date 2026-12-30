@@ -1,0 +1,2570 @@
+html{
+    font-size: 16px; /* sets a base font size for the entire document, 1rem=16px 2rem=32px */
+    font-family: "DM Sans", sans-serif; /* sets the font family for the entire document */
+    scrollbar-gutter: stable; /* prevents layout shifts when scrollbar appears/disappears */
+    scroll-behavior: smooth; /* smooth in-page scrolling for hero-nav anchor links */
+}
+
+.navbar{ /* styles for the navigation bar */
+    position: static; /* was: fixed — scrolls away with the page instead of staying pinned */
+    width: 100%;
+    box-sizing: border-box; /* keeps padding INSIDE the 100% width instead of adding to it, which was pushing content off-screen to the right */
+    background-color: #fff;
+    padding: 12px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* with 3 flex children (logo, nav-links, button) this makes the logo-to-links gap equal to the links-to-button gap */
+    flex-wrap: wrap; /* wraps nav items to a new line instead of overflowing/clipping */
+    row-gap: 8px;
+    z-index: 1000; /* ensures navbar is above other content */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* adds a subtle shadow for depth */
+}
+
+.nav-logo img { /* styles for the logo image */
+    height: 100px; /* sets a consistent height for the logo */
+    width: auto; /* maintains aspect ratio */
+    margin-left: 0px;
+    display: block;
+}
+
+.nav-logo a{
+  display: inline-block; /* allows the logo to be clickable without affecting layout */
+}
+
+body{
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* makes body take up at least full screen */
+    /* padding-top removed — no longer needed since .navbar isn't fixed */
+}
+
+main{
+  flex: 1; /* allows main content to grow and fill available space, pushing footer to the bottom */
+}
+
+.nav-links{ /* styles for the navigation links container */
+    display: flex; /* arranges links in a row */
+    gap: clamp(16px, 2.5vw, 60px); /* adds space between links */
+    list-style: none; /* removes default list styling */
+}
+
+/* Public nav only (index.html, livemap.html, 3Dpublic.html, noiseinquiry.html)
+   [NAV CTA] no longer pinned to the centre of the navbar: the links now sit between the
+   logo and the buttons and use the same spacing as the portal nav, so the three buttons fit.
+   (was: position:absolute; left:50%; transform:translateX(-50%); gap:clamp(30px, 6vw, 90px)) */
+.nav-links-public {
+    position: static;
+    transform: none;
+    flex: 1 1 auto;            /* [NAV CTA] see .nav-actions */
+    justify-content: flex-end;                 /* [NAV CTA] links sit next to the buttons (was center) */
+    margin-right: 10px;      /* [NAV CTA] space between "3D Airspace" and the first button */
+}
+
+.nav-links li a{ /* styles for the navigation links */
+    text-decoration: none; /* removes underline from links */
+    color: #333; /* sets link color */
+    font-size: 1.15rem; /* sets font size for links */
+    font-weight: 500; /* makes links slightly bolder */
+    transition: color 0.3s ease; /* smooth transition for hover effect */
+    white-space: nowrap; /* prevents links from wrapping to the next line */
+}
+
+.nav-links a:hover{
+    color: #1867bc; /* changes link color on hover */
+}
+
+/* Portal / Logout call-to-action buttons (sibling to .nav-links, not part of it) */
+.nav-btn-primary,
+.nav-btn-secondary,
+.nav-btn-cta {   /* [NAV CTA] blue buttons share the same shape */
+    display: inline-block;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+}
+
+/* Portal button — sits on public pages. [NAV CTA] light grey so the blue buttons stand out (was blue #0057ff) */
+.nav-btn-primary {
+    background-color: #eef0f3;
+    color: #1f2937;
+    border: 1px solid #d0d5dd;
+}
+
+.nav-btn-primary:hover {
+    background-color: #e2e5ea;
+    border-color: #b8bec8;
+}
+
+/* [NAV CTA] "Runway Vision in Action" and "Book a Demo" — blue, same look the Portal button had */
+.nav-btn-cta {
+    background-color: #0057ff;
+    color: #fff;
+    border: 1px solid #0057ff;
+}
+
+.nav-btn-cta:hover {
+    background-color: #0046cc;
+    border-color: #0046cc;
+}
+
+/* [NAV CTA] keeps the three buttons together on the right (and on the right of their own row if the navbar wraps).
+   The links and the buttons share the spare width, so the links sit centred between the logo and the buttons. */
+.nav-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Logout button — outline, sits on portal pages */
+.nav-btn-secondary {
+    background-color: transparent;
+    color: #333;
+    border: 1px solid #ccc;
+}
+
+.nav-btn-secondary:hover {
+    background-color: #f1f1f1;
+    border-color: #999;
+}
+
+h1{
+    text-align: center; /* centers the heading text */
+    margin-top: 20px; /* adds space above the heading */
+
+}
+
+#intro-text, #intro-text-2{ /* styles for the introductory text on home page */  /* [HERO TEXT] second paragraph added */
+    text-align: center; /* centers the introductory text */
+    margin-top: 10px; /* adds space above the introductory text */
+    font-size: 1.4rem; /* [HERO TEXT] was 1.8rem — smaller for the longer text */
+    margin-left: 25%;
+    margin-right: 25%;
+}
+
+#intro-text-2 { /* [HERO TEXT] sits closer under the first paragraph */
+    margin-top: 0;
+}
+
+#features-list{ /* styles for list on home page */
+    display: inline-block; /* allows list items to be displayed in a row */
+    text-align: left; 
+    font-size: 1.2rem;
+    margin-top: 20px;
+    line-height: 200%;
+    padding: 50px;
+}
+
+#features-list a{
+    color: black;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#features-list a:hover{
+    color: #1867bc;
+}
+
+.list-wrapper{
+    text-align: center;
+}
+
+.feedback-section {
+  max-width: 600px;
+  margin: 60px auto;    /* centers the section on the page */
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.feedback-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.feedback-section p {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  color: #666;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #0077cc;   /* highlight color when clicked */
+}
+
+button[type="submit"] {
+  background-color: #0077cc;
+  color: white;
+  padding: 12px 30px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button[type="submit"]:hover {
+  background-color: #005fa3;
+}
+
+.footer {
+  background-color: #f1f1f1;
+  text-align: center;
+  padding: 20px;
+  font-size: 0.875rem;
+  color: #666;
+  width: 100%;
+  margin-top: 60px; /* pushes footer away from content above */
+}
+
+.thankyou-text {
+  text-align: center;
+  margin-top: 75px;
+  font-size: 1.5rem;
+}
+
+.thankyou-logo{
+  display: block;
+  margin: 40px auto; /* centers the logo and adds space above and below */
+}
+
+.home-link {
+  display: block;
+  text-align: center;
+  margin-top: 10px;
+  font-size: 1rem;
+  color: #0077cc;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+  color: #005fa3;
+}
+
+.map-link {
+  display: block !important;
+  text-align: center !important;
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+  font-size: .8rem !important;
+  color: #0077cc !important;
+  text-decoration: none !important;
+}
+
+.map-link:hover {
+  text-decoration: underline !important;
+  color: #005fa3 !important;
+}
+
+.post-hero-section {
+    position: relative;
+    overflow: hidden;
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 10%;
+    margin-top: 10px;
+    text-align: center;
+    scroll-margin-top: 24px; /* small breathing room above the section when jumped to */
+    background-color: #05100f; /* shows briefly before video/poster paints, matches footage tone */
+}
+
+.overview-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.overview-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(3, 12, 12, 0.82) 0%, rgba(3, 12, 12, 0.72) 55%, rgba(3, 12, 12, 0.88) 100%);
+    pointer-events: none;
+}
+
+.overview-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.overview-content h1 {
+    color: #fff;
+}
+
+#post-hero-text {
+    font-size: 1.2rem;
+    margin-top: 20px;
+    line-height: 1.6;
+    color: #d7e2e0;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.overview-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 56px;
+    max-width: 860px;
+    margin: 48px auto 0;
+    padding: 0;
+    text-align: left;
+}
+
+.overview-list li {
+    position: relative;
+    padding-left: 34px;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: #e8f1ef;
+    font-weight: 500;
+}
+
+.overview-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #8fd6c9;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 48px;
+    margin-top: 56px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 130px;
+}
+
+.stat-icon {
+    width: 28px;
+    height: 28px;
+    color: #8fd6c9;
+    margin-bottom: 10px;
+}
+
+.stat-number {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+}
+
+.stat-label {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8fd6c9;
+}
+
+      /* ── Feature Sections ───────────────────────────────────────── */
+
+        .features-bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1; /* sits behind normal page content; sections with their own opaque background (hero, overview, in-action) naturally cover it where they overlap */
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .features-bg-video.visible {
+            opacity: 1;
+        }
+
+        .features-section {
+            position: relative;
+            background: transparent; /* lets the fixed sky video show through the gaps around/behind the (opaque) cards */
+            display: flex;
+            flex-direction: column;
+            gap: 80px;
+            margin: 60px auto;
+            max-width: 100%;
+            padding: 0 24px;
+            scroll-margin-top: 24px; /* small breathing room above the section when jumped to */
+        }
+
+        /* ── [IN ACTION] Runway Vision in Action (replaces How It Works) ──
+           Dark section with a horizontal, snap-scrolling row of videos.
+           --ia-w is each video's width: nearly the full screen width, but
+           never taller than the screen minus room for the heading. */
+        .ia-section {
+            --ia-w: min(88vw, calc((100vh - 190px) * 16 / 9));
+            scroll-margin-top: 0;
+            text-align: center;
+            padding: 44px 0 56px;
+            background: #0b1220;
+            color: #fff;
+        }
+
+        .ia-section h2 {
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .ia-intro {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.05rem;
+            max-width: 640px;
+            margin: 8px auto 0;
+            line-height: 1.5;
+        }
+
+        .ia-carousel {
+            position: relative;
+            margin-top: 24px;
+        }
+
+        .ia-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 0 calc((100% - var(--ia-w)) / 2); /* first and last videos can sit in the middle */
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+        }
+
+        .ia-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ia-slide {
+            position: relative;
+            flex: 0 0 var(--ia-w);
+            aspect-ratio: 16 / 9;
+            margin: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #000;
+            scroll-snap-align: center;
+        }
+
+        .ia-slide video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Caption over the bottom of each video, on a dark fade so it reads on any footage */
+        .ia-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 70px 28px 22px;
+            text-align: left;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
+            pointer-events: none;
+        }
+
+        .ia-caption strong {
+            font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+            font-weight: 700;
+        }
+
+        .ia-caption span {
+            font-size: clamp(0.85rem, 1.1vw, 0.95rem);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Arrows sit just inside the left/right edges of the centred video */
+        .ia-arrow {
+            position: absolute;
+            top: 50%;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #fff;
+            cursor: pointer;
+            transform: translateY(-50%);
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .ia-arrow svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .ia-arrow:hover {
+            background-color: rgba(0, 0, 0, 0.65);
+        }
+
+        .ia-prev {
+            left: calc((100% - var(--ia-w)) / 2 + 16px);
+        }
+
+        .ia-next {
+            right: calc((100% - var(--ia-w)) / 2 + 16px);
+        }
+
+        .ia-arrow.ia-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* ── /[IN ACTION] ──────────────────────────────────────────────── */
+
+        .features-heading {
+            text-align: center;
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+            font-weight: 700;
+            margin: 0 0 -56px;
+        }
+
+        /* Alternating card layout */
+        .feature-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+            margin-top: 1%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(80px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .fade-in-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-out-up {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+
+        .fade-out-down {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        /* Flip image/text order on even cards */
+        .feature-card:nth-child(even) .feature-graphic {
+            order: 2;
+        }
+        .feature-card:nth-child(even) .feature-text {
+            order: 1;
+        }
+
+        /* Text side */
+        .feature-text {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #0057ff;          /* accent – swap to match your brand colour */
+            margin-bottom: 4px;
+        }
+
+        .feature-text h2 {
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .feature-text p {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #444;
+            margin: 0;
+        }
+
+        .feature-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #0057ff;
+            text-decoration: none;
+            margin-top: 4px;
+            transition: gap 0.2s ease;
+        }
+        .feature-link:hover { gap: 10px; }
+        .feature-link::after { content: "→"; }
+
+        /* ── Graphic side — one uniform system for all six cards ─────────
+           Fixed aspect ratio + consistent frame (border, radius, soft
+           shadow) so every card reads as the same "screen" regardless of
+           whether it holds a video, image, or placeholder. */
+        .feature-graphic {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+            background-color: #f4f5f7;
+        }
+
+        .feature-graphic img,
+        .feature-graphic video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ── Flight History card mockup — mirrors the real table/badge/
+           button styling from flighthistory.html so this reads as an
+           authentic preview rather than a generic placeholder. ────────── */
+        .fh-mock {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #fff;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .fh-mock-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .fh-mock-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .fh-mock-export {
+            font-family: "DM Sans", sans-serif;
+            font-size: 12px;
+            padding: 6px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            color: #111;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .fh-mock-export.pressed {
+            transform: scale(0.94);
+            background: #f0f0f0;
+        }
+
+        .fh-export-wrap {
+            position: relative;
+        }
+
+        .fh-download-toast {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: #dcfce7;
+            color: #166534;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .fh-download-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fh-mock-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .fh-mock-table th {
+            text-align: left;
+            padding: 7px 10px;
+            border-bottom: 2px solid #ddd;
+            font-weight: 600;
+            color: #111;
+            white-space: nowrap;
+        }
+
+        .fh-mock-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+            color: #222;
+            opacity: 0;
+            animation: fhRowIn 0.4s ease forwards;
+        }
+
+        @keyframes fhRowIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fh-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 9px;
+            border-radius: 99px;
+        }
+        .fh-badge-takeoff { background: #dbeafe; color: #1e40af; }
+        .fh-badge-landing { background: #dcfce7; color: #166534; }
+        .fh-badge-tng { background: #fef9c3; color: #854d0e; }
+
+        /* ── /Flight History mockup ─────────────────────────────────────── */
+
+        /* ── Dashboard card mockup — mirrors real metric-tile and
+           chart-card styling from dashboard.html; bars are hand-built
+           with CSS custom properties + transitions (no charting library
+           needed for a small looping decorative preview). ────────────── */
+        .db-mock {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #fff;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .db-mock-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .db-metric {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 7px 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .db-metric-label {
+            font-size: 9px;
+            color: #666;
+        }
+
+        .db-metric-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .db-mock-charts {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 10px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .db-chart-card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .db-chart-card h4 {
+            font-size: 9px;
+            font-weight: 600;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 0 0 8px;
+            flex-shrink: 0;
+        }
+
+        /* Horizontal bar chart (AAC/ADG Count) */
+        .db-hbar-chart {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding-bottom: 13px; /* reserves room for the axis number row below */
+        }
+
+        .db-hbar-rows {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex: 1;
+            gap: 4px;
+        }
+
+        .db-hbar-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .db-hbar-label {
+            font-size: 9px;
+            color: #555;
+            width: 24px;
+            flex-shrink: 0;
+        }
+
+        .db-hbar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .db-hbar-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .db-hbar-fill.grow {
+            width: var(--target);
+        }
+
+        .db-hbar-value {
+            font-size: 9px;
+            color: #444;
+            width: 22px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        /* Axis overlay — aligned to sit exactly over the track column by
+           matching the label width (24px) + gap (6px) on the left, and
+           value width (22px) + gap (6px) on the right. */
+        .db-hbar-axis {
+            position: absolute;
+            left: 30px;
+            right: 28px;
+            top: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .db-hbar-gridline {
+            position: absolute;
+            top: 0;
+            bottom: 13px;
+            width: 1px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .db-hbar-axis-labels {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 7px;
+            color: #999;
+        }
+
+        .db-hbar-axis-labels span:first-child { transform: translateX(-1px); }
+        .db-hbar-axis-labels span:last-child { transform: translateX(1px); }
+
+        /* Vertical stacked bar chart (Ops by Runway) */
+        .db-vbar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            flex: 1;
+            gap: 8px;
+        }
+
+        .db-vbar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            height: 100%;
+        }
+
+        .db-vbar-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            width: 60%;
+            max-width: 22px;
+            height: 100%;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .db-vbar-seg {
+            width: 100%;
+            height: 0;
+            transition: height 0.8s ease;
+        }
+
+        .db-vbar-seg.grow {
+            height: var(--target);
+        }
+
+        .db-vbar-label {
+            font-size: 9px;
+            color: #555;
+            flex-shrink: 0;
+        }
+
+        /* ── /Dashboard mockup ───────────────────────────────────────────── */
+
+        /* ── Landing Fees card mockup — mirrors real table/badge/button
+           styling from landingfees.html. ────────────────────────────── */
+        .lf-mock {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #fff;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .lf-mock-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .lf-mock-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .lf-export-wrap {
+            position: relative;
+        }
+
+        .lf-mock-export {
+            font-family: "DM Sans", sans-serif;
+            font-size: 12px;
+            padding: 6px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+            color: #111;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .lf-mock-export.pressed {
+            transform: scale(0.94);
+            background: #f0f0f0;
+        }
+
+        .lf-download-toast {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: #dcfce7;
+            color: #166534;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .lf-download-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .lf-mock-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .lf-mock-table th {
+            text-align: left;
+            padding: 7px 10px;
+            border-bottom: 2px solid #ddd;
+            font-weight: 600;
+            color: #111;
+            white-space: nowrap;
+        }
+
+        .lf-mock-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+            color: #222;
+            opacity: 0;
+            animation: lfRowIn 0.4s ease forwards;
+        }
+
+        @keyframes lfRowIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lf-fee-amount {
+            font-weight: 600;
+            color: #111;
+        }
+
+        .lf-mock-total {
+            margin-top: auto;
+            padding-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            border-top: 1px solid #eee;
+        }
+
+        .lf-mock-total span:first-child {
+            color: #666;
+        }
+
+        .lf-mock-total span:last-child {
+            font-weight: 700;
+            font-size: 14px;
+            color: #111;
+        }
+
+        /* ── /Landing Fees mockup ────────────────────────────────────────── */
+
+        /* ── [CAMERA ICON] Flight History + Landing Fees mockups ──────────
+           Icon + Photo/Video menu markup/inline styles come from main.js;
+           these rules only handle anchoring, the press, and show/hide. */
+        .cam-mock-icon {
+            position: relative; /* anchor for the menu, like the real one sits under the icon */
+        }
+
+        .cam-mock-icon svg {
+            transition: transform 0.15s ease;
+        }
+
+        .cam-mock-icon.pressed svg {
+            transform: scale(0.8);
+        }
+
+        .cam-mock-menu {
+            top: calc(100% + 4px); /* same 4px gap below the icon as openCameraChooser() */
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none; /* decorative — visitors can't click it */
+            transition: opacity 0.15s ease, visibility 0.15s ease;
+        }
+
+        .cam-mock-menu.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Each row's cells keep a transform from the row-in animation, which
+           would paint later rows over the menu — lift the demo cell above them. */
+        .cam-mock-cell {
+            position: relative;
+            z-index: 2;
+        }
+        /* ── /[CAMERA ICON] ──────────────────────────────────────────────── */
+
+        /* ── Noise Inquiry card mockup — mirrors real field/chip/button/
+           success-banner styling from noiseinquiry.html. ────────────────── */
+        .ni-mock {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #fff;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "DM Sans", sans-serif;
+            position: relative;
+        }
+
+        .ni-mock-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .ni-mock-form.hide {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+
+        .ni-mock-field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .ni-mock-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ni-mock-field label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .ni-mock-field input {
+            font-family: "DM Sans", sans-serif;
+            font-size: 11px;
+            padding: 6px 9px;
+            border: 1px solid #d0d5dd;
+            border-radius: 6px;
+            background: #fff;
+            color: #111;
+        }
+
+        .ni-mock-chip-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .ni-mock-chip {
+            font-size: 8.5px;
+            font-weight: 500;
+            padding: 5px 6px;
+            border: 1.3px solid #d0d5dd;
+            border-radius: 6px;
+            color: #444;
+            background: #fff;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .ni-mock-chip.checked {
+            background: #0057ff;
+            border-color: #0057ff;
+            color: #fff;
+        }
+
+        .ni-mock-submit {
+            align-self: flex-start;
+            font-family: "DM Sans", sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 7px 18px;
+            background: #0057ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            margin-top: 2px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .ni-mock-submit.pressed {
+            transform: scale(0.94);
+            background: #0030aa;
+        }
+
+        .ni-mock-success {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            right: 20px;
+            transform: translateY(-50%) scale(0.96);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #166534;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .ni-mock-success svg {
+            flex-shrink: 0;
+        }
+
+        .ni-mock-success.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        /* ── /Noise Inquiry mockup ───────────────────────────────────────── */
+
+        /* ── Noise Abatement card mockup — animated altitude-coloured
+           track draw, mirroring real map/button styling from
+           noiseabatement.html. ──────────────────────────────────────────── */
+        .na-mock {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            font-family: "DM Sans", sans-serif;
+        }
+
+        .na-mock-map {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .na-leaflet-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .na-track-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 450; /* sits above Leaflet's own panes (tile/overlay/marker), which top out around 200–400 */
+        }
+
+        /* Disable pointer interaction — this map is a decorative backdrop,
+           not a functional widget, even though it's real Leaflet + tiles. */
+        .na-leaflet-map .leaflet-container {
+            cursor: default;
+        }
+
+        /* Keep the required attribution but make it unobtrusive at this size */
+        .na-leaflet-map .leaflet-control-attribution {
+            font-size: 7px;
+            padding: 0 3px;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .na-seg {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+        }
+
+        .na-seg.draw {
+            transition: stroke-dashoffset 0.55s ease;
+            stroke-dashoffset: 0;
+        }
+
+        .na-dot {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .na-dot.show {
+            opacity: 1;
+        }
+
+        .na-dot-start {
+            fill: #22c55e;
+            stroke: #166534;
+            stroke-width: 1.5;
+        }
+
+        .na-dot-end {
+            fill: #dc2626;
+            stroke: #991b1b;
+            stroke-width: 1.5;
+        }
+
+        .na-mock-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-top: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .na-mock-meta {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .na-export-wrap {
+            position: relative;
+            z-index: 1100; /* higher than Leaflet's own controls/attribution, which default to z-index:1000 */
+        }
+
+        .na-mock-export {
+            font-family: "DM Sans", sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 13px;
+            border: 1px solid #0057ff;
+            border-radius: 6px;
+            background: #fff;
+            color: #0057ff;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .na-mock-export.ready {
+            opacity: 1;
+        }
+
+        .na-mock-export.pressed {
+            transform: scale(0.94);
+            background: #0057ff;
+            color: #fff;
+        }
+
+        .na-report-toast {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: #dcfce7;
+            color: #166534;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .na-report-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── /Noise Abatement mockup ─────────────────────────────────────── */
+
+        /* ── [NA REPORT] Noise Abatement card: View in 3D button + mock PDF report ── */
+        .na-mock {
+            position: relative; /* anchor for the report overlay */
+        }
+
+        .na-mock-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .na-3d-wrap {
+            position: relative;
+            z-index: 1100; /* above Leaflet's controls, like .na-export-wrap */
+        }
+
+        /* Same look as the real page's "Open this track in 3D Airspace" button (blue outline, fills blue when pressed) */
+        .na-mock-3d {
+            font-family: "DM Sans", sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 13px;
+            border: 1px solid #0057ff;
+            border-radius: 6px;
+            background: #fff;
+            color: #0057ff;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .na-mock-3d.ready {
+            opacity: 1;
+        }
+
+        .na-mock-3d.pressed {
+            transform: scale(0.94);
+            background: #0057ff;
+            color: #fff;
+        }
+
+        .na-3d-toast {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: #e0ebff;
+            color: #0040cc;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .na-3d-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Report overlay: dims the card, page slides up into the middle */
+        .na-report-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 1200; /* above the map and the bottom bar */
+            background: rgba(15, 23, 42, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .na-report-backdrop.show {
+            opacity: 1;
+        }
+
+        /* The page is laid out at 420 × 594 (A4) and scaled to the card by the script (--na-report-scale) */
+        .na-report-page {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 420px;
+            height: 594px;
+            box-sizing: border-box;
+            background: #fff;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            font-family: Helvetica, Arial, sans-serif; /* the real PDF uses Helvetica */
+            color: #000;
+            overflow: hidden;
+            transform: translate(-50%, calc(-50% + 60px)) scale(var(--na-report-scale, 0.5));
+            transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .na-report-backdrop.show .na-report-page {
+            transform: translate(-50%, -50%) scale(var(--na-report-scale, 0.5));
+        }
+
+        .na-report-header {
+            height: 52px;
+            padding: 0 30px;
+            background: rgb(0, 87, 255);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .na-report-title {
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .na-report-generated {
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .na-report-body {
+            padding: 14px 30px 0;
+        }
+
+        .na-report-heading {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 14px 0 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgb(200, 200, 200);
+        }
+
+        .na-report-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            height: 24px;
+            padding: 0 4px;
+            font-size: 13px;
+        }
+
+        .na-report-row:nth-child(odd) {
+            background: rgb(248, 249, 250);
+        }
+
+        .na-report-row span:first-child {
+            font-weight: 700;
+            color: rgb(80, 80, 80);
+        }
+
+        .na-report-map {
+            position: relative;
+            width: 360px;
+            overflow: hidden;
+            background: #e8e8e8;
+        }
+
+        .na-report-key {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 10px;
+            margin-top: 10px;
+            font-size: 10px;
+        }
+
+        .na-report-key strong {
+            color: rgb(80, 80, 80);
+        }
+
+        .na-report-key i {
+            display: inline-block;
+            width: 14px;
+            height: 8px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .na-report-footer {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 8px;
+            color: rgb(150, 150, 150);
+        }
+
+        .na-report-footer span:last-child {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        /* ── /[NA REPORT] ─────────────────────────────────────────────────── */
+
+        /* Placeholder shown for cards that don't have real footage yet —
+           swap the inner <div class="feature-placeholder"> for a real
+           <img>/<video> when ready; the outer .feature-graphic frame
+           doesn't need to change. */
+        .feature-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(100deg, #eef0f4 40%, #f8f9fb 50%, #eef0f4 60%);
+            background-size: 250% 100%;
+            animation: placeholderShimmer 2.8s ease-in-out infinite;
+        }
+
+        .feature-placeholder span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: #9aa1ac;
+            text-transform: uppercase;
+        }
+
+        @keyframes placeholderShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -50% 0; }
+        }
+
+        /* Divider between hero text and feature sections */
+        .section-divider {
+            width: 60px;
+            height: 3px;
+            background: #0057ff;
+            margin: 40px auto 0;
+            border-radius: 2px;
+            margin-bottom: 0;
+        }
+
+        /* ── Responsive ─────────────────────────────────────────────── */
+        @media (max-width: 720px) {
+            .feature-card {
+                grid-template-columns: 1fr;
+            }
+            .feature-card:nth-child(even) .feature-graphic,
+            .feature-card:nth-child(even) .feature-text {
+                order: unset;
+            }
+        }
+        .features-list {
+            list-style: none;
+            padding-left: 0;
+            line-height: 200%;
+            font-size: 1.2rem;
+        }
+
+        .features-list li::before {
+            content: "✈";
+            margin-right: 10px;
+            color: #0057ff;
+        }
+
+        .hero-section{
+            position: relative;
+            overflow: hidden;
+            height: 90vh;
+            background-color: #1a1a1a; /* shows briefly before video/poster paints */
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 35%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        
+
+        .hero-section-text{
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column; 
+            color: white; 
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+                /* [HERO H2] subtitle under the hero heading — centered like h1 */
+        .hero-section-text h2 {
+            text-align: center;
+        }
+
+        .hero-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 36px auto 0;
+            flex-wrap: wrap;
+        }
+
+        .hero-nav a {
+            display: inline-flex;
+            align-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            padding: 10px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            text-shadow: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .hero-nav a:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+            border-color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* ── Mobile ─────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+ 
+    /* Navbar */
+    .navbar {
+        padding: 8px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+ 
+    .nav-logo img {
+        height: 60px;
+        margin-left: 0;
+    }
+ 
+    .nav-links {
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0;
+    }
+
+    .nav-links-public {
+        position: static;
+        transform: none;
+        gap: 16px;
+    }
+ 
+    .nav-links li a {
+        font-size: 0.9rem;
+    }
+
+    .nav-btn-primary,
+    .nav-btn-secondary,
+    .nav-btn-cta {   /* [NAV CTA] */
+        font-size: 0.9rem;
+        padding: 6px 14px;
+    }
+
+    .nav-actions {   /* [NAV CTA] the three buttons share their own row, centred */
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
+    }
+ 
+    /* body padding-top removed — no longer needed since .navbar isn't fixed */
+ 
+    /* Hero */
+    .hero-section {
+        height: 70vh;
+        display: flex;
+        align-items: center;
+    }
+ 
+    .hero-section-text {
+        padding: 40px 20px;
+    }
+ 
+    h1 {
+        font-size: 1.6rem;
+        margin-top: 10px;
+    }
+ 
+    #intro-text, #intro-text-2 {  /* [HERO TEXT] second paragraph added */
+        font-size: 1rem; /* [HERO TEXT] was 1.1rem */
+        margin-left: 0;
+        margin-right: 0;
+        margin-top: 20px;
+    }
+
+    #intro-text-2 { /* [HERO TEXT] */
+        margin-top: 0;
+    }
+
+ 
+    .hero-nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .hero-nav a {
+        font-size: 0.85rem;
+        padding: 8px 16px;
+    }
+ 
+    /* [IN ACTION] (replaces the How It Works mobile rules) — wider videos, swipe instead of arrows */
+    .ia-section {
+        --ia-w: 84vw; /* a bit narrower so the next video peeks in at the edge */
+        padding: 40px 0 44px;
+    }
+
+    .ia-track {
+        gap: 10px;
+    }
+
+    .ia-slide {
+        border-radius: 10px;
+    }
+
+    .ia-caption {
+        padding: 40px 14px 12px;
+    }
+
+    .ia-arrow {
+        display: none;
+    }
+
+    /* Overview / post-hero */
+    .post-hero-section {
+        min-height: 55vh;
+        padding: 60px 6%;
+    }
+
+    .overview-list {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .overview-list li {
+        font-size: 0.95rem;
+    }
+
+    .stat-row {
+        gap: 28px 36px;
+        margin-top: 36px;
+    }
+
+    .stat-icon {
+        width: 22px;
+        height: 22px;
+        margin-bottom: 6px;
+    }
+
+    .stat-number {
+        font-size: 1.6rem;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+    }
+
+    /* Feature cards */
+    .features-section {
+        gap: 40px;
+        padding: 0 16px;
+        margin: 30px auto;
+    }
+ 
+    .feature-card {
+        grid-template-columns: 1fr !important;
+        gap: 24px;
+        margin-top: 20px;
+        padding: 24px;
+    }
+ 
+    .feature-card:nth-child(even) .feature-graphic,
+    .feature-card:nth-child(even) .feature-text {
+        order: unset;
+    }
+ 
+    .features-list {
+        font-size: 1rem;
+        line-height: 180%;
+    }
+ 
+    .feature-text h2 {
+        font-size: 1.4rem;
+    }
+ 
+    /* Section divider */
+    .section-divider {
+        margin-top: 40px;
+    }
+
+    .features-list li {
+    padding-left: 28px;
+    position: relative;
+    }
+
+    .features-list li::before {
+        content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%230057ff'%3E%3Cg transform='rotate(90 12 12)'%3E%3Cpath d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'/%3E%3C/g%3E%3C/svg%3E");
+        position: absolute;
+        left: 0;
+        top: 4px;
+    }
+}
+
+/* ══ NEW: DOT Partnership section ═════════════════════════════════════ */
+.dot-section {
+    text-align: center;
+    padding: 72px 8% 80px;
+    margin-top: 10px;
+    background:
+        radial-gradient(ellipse 70% 80% at 50% 30%, rgba(0, 87, 255, 0.12) 0%, rgba(0, 87, 255, 0.04) 55%, rgba(0, 87, 255, 0) 100%),
+        #fff; /* opaque so the fixed features video can't show through */
+}
+
+.dot-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.dot-header-text {
+    text-align: center;
+}
+
+.dot-logo-slot {
+    flex-shrink: 0;
+    width: 160px;
+    height: 80px;
+    margin: 0;
+    border: 2px dashed #c7d0da;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9aa1ac;
+}
+
+.dot-logo {
+    display: block;
+    flex-shrink: 0;
+    height: 110px;
+    width: auto;
+    margin: 0;
+}
+
+.dot-section h2 {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 720px;
+    margin: 0;
+}
+
+.dot-sub {
+    font-size: 1.05rem;
+    color: #555;
+    margin: 12px 0 0;
+}
+
+.dot-cards {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.55fr) 2.45fr;
+    align-items: start; /* airport-types card hugs its content instead of stretching to the map card's height */
+    gap: 24px;
+    max-width: 1100px;
+    margin: 48px auto 0;
+}
+
+.dot-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.55) 100%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(0, 87, 255, 0.14);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dot-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(0, 87, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.dot-card-label {
+    margin-top: 0;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #0057ff;
+}
+
+.dot-chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    margin: 22px 0 0;
+}
+
+.dot-chips li {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0057ff;
+    background: rgba(0, 87, 255, 0.08);
+    border: 1px solid rgba(0, 87, 255, 0.22);
+    border-radius: 999px;
+    padding: 6px 16px;
+}
+
+.dot-map {
+    width: 100%;
+    height: 460px;
+    margin-top: 18px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 87, 255, 0.14);
+    background: #f4f6fb;
+    isolation: isolate; /* keeps Leaflet's internal z-indexes from escaping this box */
+}
+
+/* Leaflet's own stylesheet loads after this one and sets a gray container background, so match its specificity */
+.dot-map.leaflet-container {
+    background: #f4f6fb;
+}
+
+.dot-pin {
+    filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.3));
+}
+
+/* Desktop: heading centered on the page, logo pinned to the right edge of the header row */
+.dot-header {
+    position: relative;
+    max-width: 1100px; /* same width as the cards below, so the heading centers on the page */
+}
+.dot-header .dot-logo-slot,
+.dot-header .dot-logo {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.dot-section h2 {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 768px) {
+    .dot-section { padding: 48px 6% 56px; }
+    .dot-header .dot-logo-slot,
+    .dot-header .dot-logo { position: static; transform: none; }
+    .dot-header { flex-direction: column-reverse; gap: 20px; text-align: center; } /* logo above the heading on mobile */
+    .dot-header-text { text-align: center; }
+    .dot-cards { grid-template-columns: 1fr; margin-top: 32px; }
+    .dot-card { padding: 24px 20px; }
+    .dot-map { height: 300px; }
+}
+
+/* DOT statement — sentence-style text instead of a heading */
+.dot-statement {
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: #0f172a;
+    max-width: 760px;
+    margin: 0 auto;
+}
+/* ══ /NEW: DOT Partnership section ════════════════════════════════════ */
+/* ══ [3D AIRSPACE] Feature card preview (index.html) ═════════════════════
+   Everything here is prefixed a3m- so none of it touches 3Dairspace.html,
+   which also loads this stylesheet. Overlay sizes match 3Dairspace.html;
+   the script scales the whole overlay layer (.a3m-ui) down to the card. */
+.a3m-mock {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #5a83b4 0%, #93b2d0 42%, #b7c9da 70%); /* sky; bottom colour = the haze in the script */
+    font-family: "DM Sans", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.a3m-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.a3m-ui {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.a3m-labels {
+    position: absolute;
+    inset: 0;
+}
+
+/* Aircraft labels — registration + altitude, like the real page's Cesium labels */
+.a3m-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 3px 7px;
+    white-space: nowrap;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 600 12px/1.25 "DM Sans", sans-serif;
+}
+
+.a3m-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 500 13px "DM Sans", sans-serif;
+}
+
+.a3m-legend {
+    position: absolute;
+    top: 50px;
+    left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 500 12px "DM Sans", sans-serif;
+}
+
+.a3m-legend .a3m-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* Info panel — Cesium's info box with the real page's [COMPACT INFO] sizes */
+.a3m-infobox {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 240px;
+    background: rgba(38, 38, 38, 0.95);
+    color: #edffff;
+    border: 1px solid #444;
+    border-right: none;
+    border-top-left-radius: 7px;
+    border-bottom-left-radius: 7px;
+    box-shadow: 0 0 10px 1px #000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+}
+
+.a3m-infobox.a3m-show {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.a3m-infobox-title {
+    position: relative;
+    height: 16px;
+    padding: 5px 28px;
+    background: #545454;
+    border-top-left-radius: 7px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: 600 13px/16px "DM Sans", sans-serif;
+}
+
+.a3m-infobox-close {
+    position: absolute;
+    top: 4px;
+    right: 9px;
+    font: 400 17px/1 Arial, sans-serif;
+}
+
+.a3m-infobox-desc {
+    padding: 4px 6px;
+}
+
+.a3m-infobox-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.a3m-infobox-table tr:nth-child(odd) {
+    background: rgba(84, 84, 84, 0.8);
+}
+
+.a3m-infobox-table th,
+.a3m-infobox-table td {
+    padding: 2px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: normal;
+    text-align: left;
+}
+
+.a3m-infobox-table th {
+    white-space: nowrap;
+    color: #b8c4c4;
+}
+
+/* View-button bar — same layout as the real page's #a3d-viewbar, 40px buttons instead of 46px */
+.a3m-viewbar {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px 18px;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    box-sizing: border-box;
+    padding: 10px 14px 8px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.62);
+    color: #fff;
+    font: 500 12px "DM Sans", sans-serif;
+}
+
+.a3m-vb-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.a3m-vb-row {
+    display: flex;
+    gap: 5px;
+}
+
+.a3m-vb-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font: 600 13px "DM Sans", sans-serif;
+    line-height: 1;
+    transition: background 0.12s ease, border-color 0.12s ease, opacity 0.2s ease;
+}
+
+.a3m-vb-btn.a3m-vb-wide {
+    width: auto;
+    min-width: 40px;
+    padding: 0 12px;
+}
+
+.a3m-vb-btn.a3m-vb-on {
+    background: #0057ff;
+    border-color: #0057ff;
+}
+
+.a3m-vb-btn.a3m-vb-off {
+    opacity: 0.3;
+}
+
+.a3m-vb-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.a3m-vb-label {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    opacity: 0.9;
+}
+
+/* "Stop following" — shown only while an aircraft is followed, as on the real page */
+.a3m-vb-btn.a3m-vb-stop {
+    display: none;
+    background: #fff;
+    border-color: #fff;
+    color: #111;
+}
+
+.a3m-vb-btn.a3m-vb-stop.a3m-vb-on {
+    background: #e6e6e6;
+    border-color: #e6e6e6;
+}
+
+.a3m-mock.a3m-following .a3m-vb-stop {
+    display: flex;
+}
+
+.a3m-credit {
+    position: absolute;
+    right: 6px;
+    bottom: 3px;
+    font-size: 7px;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+/* Demo cursor + click ripple */
+.a3m-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    margin: -2px 0 0 -3px; /* arrow tip sits on the point */
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+.a3m-cursor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 3px 2px;
+    transition: transform 0.1s ease;
+}
+
+.a3m-cursor.a3m-show {
+    opacity: 1;
+}
+
+.a3m-cursor.a3m-press svg {
+    transform: scale(0.85);
+}
+
+.a3m-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-sizing: border-box;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.a3m-ripple.a3m-go {
+    animation: a3mRipple 0.5s ease-out;
+}
+
+@keyframes a3mRipple {
+    from { opacity: 0.9; transform: scale(0.3); }
+    to   { opacity: 0;   transform: scale(1.4); }
+}
+/* ══ /[3D AIRSPACE] Feature card preview ═════════════════════════════════ */
+
+/* ══ [NA ADDRESS] Noise Abatement card: report address pin + closest-pass label ═══
+   Same look as .na-addr-pin / .na-addr-label on noiseabatement.html, renamed so
+   nothing here changes that page (it also loads this stylesheet), and sized for the card. */
+.na-mock-addr-pin {
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #7c3aed;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 1.5px #7c3aed, 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.leaflet-tooltip.na-mock-addr-label {
+    background: #fff;
+    border: 1px solid #7c3aed;
+    color: #4c1d95;
+    font: 600 10px "DM Sans", sans-serif;
+    padding: 3px 6px;
+}
+
+/* the report now has 8 rows: slightly shorter rows so the page still fits; a long address may take two lines */
+.na-report-row {
+    height: auto;
+    min-height: 19px;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    line-height: 1.25;
+    font-size: 12px;
+}
+
+.na-report-heading {
+    margin-top: 10px;
+}
+
+.na-report-map {
+    width: 340px; /* matches NA_REPORT_MAP_W in the script */
+}
+/* longer status text: it shortens with "…" instead of squeezing the two buttons on narrow cards */
+.na-mock-meta {
+    flex: 1;
+    min-width: 0;
+    margin-right: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.na-mock-actions {
+    flex-shrink: 0;
+}
+
+.na-mock-export,
+.na-mock-3d {
+    white-space: nowrap;
+}
+/* ══ /[NA ADDRESS] ═══════════════════════════════════════════════════════ */
+
+/* ══ [DEV BANNER] "In development" announcement bar under the navbar ═════════ */
+.dev-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 11px 20px;
+    background: linear-gradient(90deg, #0a1f44 0%, #0b3a8f 50%, #0a1f44 100%);
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: filter 0.2s ease;
+}
+
+.dev-banner:hover {
+    filter: brightness(1.15);
+}
+
+.dev-banner-tag {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: #0057ff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dev-banner-arrow {
+    display: inline-block;   /* so it can slide on hover */
+    transition: transform 0.2s ease;
+}
+
+.dev-banner:hover .dev-banner-arrow {
+    transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+    .dev-banner {
+        font-size: 0.88rem;
+        padding: 10px 14px;
+    }
+}
+/* ══ /[DEV BANNER] ════════════════════════════════════════════════════════ */
